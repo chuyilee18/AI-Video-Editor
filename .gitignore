@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local settings and secrets
+.env
+.env.*
+
+# Large source and generated media
+videos/raw/*
+videos/selected/*
+videos/exported/*
+output/drafts/*
+output/final/*
+
+# Keep empty media directories in Git
+!videos/raw/.gitkeep
+!videos/selected/.gitkeep
+!videos/exported/.gitkeep
+!output/drafts/.gitkeep
+!output/final/.gitkeep

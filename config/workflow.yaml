@@ -1,0 +1,9 @@
+workflow:
+  - analyze
+  - select
+  - generate_subtitles
+  - edit
+  - review
+  - export
+
+preserve_source_media: true
