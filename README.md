@@ -1,4 +1,4 @@
-# AI-Video-Editor# AI Video Editor
+# AI Video Editor
 
 自动生成 TikTok 风格短视频。
 
@@ -43,3 +43,18 @@ AI-Video-Editor/
 
 每个 `agents/<name>/` 目录均包含职责说明 `README.md`，以及独立的
 `prompts/`、`configs/` 和 `templates/` 子目录。
+
+## 输入与输出
+
+- 将原始视频素材放入 `videos/raw/`。项目不会修改、覆盖或删除该目录中的文件。
+- 素材分析、时间线、字幕、草稿和运行日志分别输出到 `output/analysis/`、
+  `output/timeline/`、`output/subtitles/`、`output/drafts/` 和 `output/logs/`。
+- 通过检查、可以发布的视频输出到 `output/final/`。
+- 默认导出规格为 1080 × 1920、9:16、30 fps、H.264 视频、AAC 音频和 MP4 格式。
+- 同名文件不得静默覆盖；请使用日期和递增版本号区分不同产物。
+
+完整目录用途、命名规则、支持格式及原始素材保护规则，请参阅
+[`docs/io-specification.md`](docs/io-specification.md)。
+
+系统模块和数据流见 [`docs/architecture.md`](docs/architecture.md)。项目执行规则、任务路线、
+风格约定和长期默认值分别记录在 `AGENTS.md`、`TASKS.md`、`STYLE_GUIDE.md` 和 `MEMORY.md`。

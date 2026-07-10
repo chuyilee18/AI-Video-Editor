@@ -3,12 +3,19 @@
     "aspect_ratio": "9:16",
     "width": 1080,
     "height": 1920,
-    "fps": 30
+    "fps": 30,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "output_format": "mp4"
   },
   "paths": {
     "raw": "videos/raw",
     "selected": "videos/selected",
+    "analysis": "output/analysis",
+    "timeline": "output/timeline",
+    "subtitles": "output/subtitles",
     "drafts": "output/drafts",
+    "logs": "output/logs",
     "final": "output/final"
   }
 }

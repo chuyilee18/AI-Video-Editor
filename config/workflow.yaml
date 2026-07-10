@@ -7,3 +7,12 @@ workflow:
   - export
 
 preserve_source_media: true
+
+paths:
+  input: videos/raw
+  analysis: output/analysis
+  timeline: output/timeline
+  subtitles: output/subtitles
+  drafts: output/drafts
+  logs: output/logs
+  final: output/final
