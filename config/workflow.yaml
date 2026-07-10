@@ -1,8 +1,10 @@
 workflow:
+  - import
   - analyze
   - select
-  - generate_subtitles
+  - build_timeline
   - edit
+  - generate_subtitles
   - review
   - export
 

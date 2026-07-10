@@ -58,3 +58,20 @@ AI-Video-Editor/
 
 系统模块和数据流见 [`docs/architecture.md`](docs/architecture.md)。项目执行规则、任务路线、
 风格约定和长期默认值分别记录在 `AGENTS.md`、`TASKS.md`、`STYLE_GUIDE.md` 和 `MEMORY.md`。
+
+## 工作流
+
+第一版按固定顺序运行：
+
+```text
+素材导入
+  -> Director 分析
+  -> 镜头筛选
+  -> 时间线生成
+  -> Editor 剪辑
+  -> Subtitle 字幕
+  -> QA 检查
+  -> 最终导出
+```
+
+任何阶段失败都会停止后续处理，保留已完成产物并把错误写入 `output/logs/`。只有 QA 无阻断项且获得人工确认的版本才能导出到 `output/final/`。各阶段的负责人、输入、输出、通过条件和重试办法见 [`docs/workflow-v1.md`](docs/workflow-v1.md)。

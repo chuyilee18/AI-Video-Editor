@@ -49,8 +49,8 @@
           |
           v
 +---------------------------------------------------+
-|                 核心处理流水线                    |
-| 导入 -> 分析 -> 转录 -> 选段 -> 编辑 -> 审核 -> 导出 |
+|                   核心处理流水线                      |
+| 导入 -> 分析 -> 选段 -> 时间线 -> 编辑 -> 字幕 -> 审核 -> 导出 |
 +---------------------------------------------------+
           |
           v
@@ -124,9 +124,33 @@
 - 小红书平台适配器
 - 视频号平台适配器
 
-## 4. 建议的目录架构
+## 4. 当前目录与未来演进
 
-在保留当前目录约束的基础上，后续可演进为：
+V1 当前实际使用的目录如下，并与 `docs/io-specification.md`、`config/settings.json` 保持一致：
+
+```text
+AI-Video-Editor/
+├── agents/                   # Director、Editor、Subtitle、QA 等职责说明与资源
+├── assets/                   # 音乐、字体、Logo、叠加素材和 B-roll
+├── config/                   # 路径、导出参数和工作流顺序
+├── docs/                     # 架构、I/O 与 V1 工作流文档
+├── prompts/                  # 项目级提示词
+├── scripts/                  # 当前阶段的自动化入口
+├── skills/                   # FFmpeg、Whisper、CapCut 和平台能力目录
+├── videos/
+│   ├── raw/                  # 只读原始素材
+│   ├── selected/             # 必要时物化的派生选段
+│   └── exported/             # 兼容旧流程的导出暂存；正式成片不放这里
+└── output/
+    ├── analysis/             # 分析与镜头筛选结果
+    ├── timeline/             # 时间线与剪辑决定
+    ├── subtitles/            # 字幕及内部字幕数据
+    ├── drafts/               # 未批准草稿
+    ├── logs/                 # 运行、失败与 QA 报告
+    └── final/                # QA 与人工确认后的最终成片
+```
+
+下列结构是后续实现成熟编排器时的演进方向，不是 V1 已存在目录：
 
 ```text
 AI-Video-Editor/
@@ -179,9 +203,7 @@ AI-Video-Editor/
 ├── videos/
 │   ├── raw/
 │   └── selected/
-├── output/
-│   ├── drafts/
-│   └── final/
+├── output/                   # 继续遵循 V1 的固定子目录
 ├── workspace/
 │   └── <task-id>/
 │       ├── manifest.json
@@ -199,13 +221,13 @@ AI-Video-Editor/
 │   └── golden/
 └── docs/
     ├── architecture.md
-    ├── workflow.md
+    ├── workflow-v1.md
     ├── changelog.md
     ├── data-model.md
     └── adapter-contracts.md
 ```
 
-`scripts/` 只保留供用户调用的薄入口，可复用逻辑放入 `src/`。`workspace/` 用于保存可重建的任务中间产物，并应默认被 Git 忽略。
+未来引入 `src/` 后，`scripts/` 只保留供用户调用的薄入口，可复用逻辑放入 `src/`。若引入 `workspace/`，它只用于任务级缓存，不得替代 V1 的固定输出目录，并应默认被 Git 忽略。
 
 ## 5. 核心数据模型
 
@@ -315,15 +337,7 @@ FFmpeg 和 CapCut 都消费同一份时间线中间表示，避免业务逻辑�
 
 输出为结构化分析报告，不直接修改媒体。
 
-### 6.3 转录与字幕
-
-1. Whisper 生成原始转录和时间戳。
-2. 保留原始转录作为不可变产物。
-3. 字幕格式化模块按语义断句、纠正明显错误。
-4. 平台适配器提供安全区域和可读性约束。
-5. 输出 SRT、VTT 或 ASS，以及内部字幕 JSON。
-
-### 6.4 选段
+### 6.3 选段
 
 - 根据目标时长、内容主题和平台风格生成候选片段。
 - 将最强钩子提前。
@@ -331,20 +345,30 @@ FFmpeg 和 CapCut 都消费同一份时间线中间表示，避免业务逻辑�
 - 保存每个剪辑决定及原因。
 - 需要物化中间媒体时，将结果放入 `videos/selected/`。
 
-### 6.5 时间线生成
+### 6.4 时间线生成
 
 - 合并选段、字幕、音乐和视觉元素。
 - 依据目标平台应用画布和安全区域。
 - 横屏素材可采用主体跟踪裁切、模糊背景或分屏布局。
 - 为不同平台生成同源但独立的时间线变体。
 
-### 6.6 草稿渲染
+### 6.5 Editor 剪辑与草稿渲染
 
 - FFmpeg 根据时间线生成审核用草稿。
 - 草稿写入 `output/drafts/<task-id>/`。
 - 同时输出渲染报告和低成本预览。
 
-### 6.7 审核门禁
+### 6.6 Subtitle 字幕
+
+1. 从已确定的剪辑时间线或草稿音轨生成带时间戳转录。
+2. 保留原始识别结果，字幕格式化模块按语义断句并纠正明显错误。
+3. 平台适配器提供安全区域和可读性约束。
+4. 输出内部字幕 JSON 与 SRT、VTT 或 ASS 到 `output/subtitles/`。
+5. 生成带字幕审核草稿到 `output/drafts/`，确保字幕基于最终剪辑节奏对齐。
+
+Director 分析阶段可以做轻量语音区间检测或内容转录辅助决策，但发布字幕必须在 Editor 剪辑之后生成和对齐。
+
+### 6.7 QA 审核门禁
 
 自动检查至少包括：
 
@@ -357,7 +381,7 @@ FFmpeg 和 CapCut 都消费同一份时间线中间表示，避免业务逻辑�
 
 自动检查通过后仍需人工批准。批准记录必须绑定具体时间线版本。
 
-### 6.8 导出
+### 6.8 最终导出
 
 - FFmpeg 导出发布用成片。
 - CapCut 适配器导出可继续编辑的草稿项目。
@@ -557,10 +581,10 @@ CapCut 适配器消费标准时间线中间表示，并生成：
 ```text
 created
   -> analyzing
-  -> transcribing
   -> selecting
+  -> building_timeline
   -> editing
-  -> rendering_draft
+  -> subtitling
   -> awaiting_review
   -> approved | revision_requested
   -> exporting
